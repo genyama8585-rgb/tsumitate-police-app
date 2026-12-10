@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07130f">
+<title>つみたてポリス</title>
+<style>
+:root{--bg:#07130f;--panel:#0d1d17;--panel2:#10251c;--green:#42d477;--muted:#91a59a;--line:#1e382b;--white:#f3f7f4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;letter-spacing:.02em}
+.app{width:min(100%,440px);min-height:100svh;margin:auto;padding:30px 22px 94px}
+.balance-label{font-size:12px;color:var(--muted);text-align:center;margin-top:26px}
+.balance{font-size:clamp(35px,10vw,46px);font-weight:650;letter-spacing:.015em;text-align:center;margin:10px 0 25px;font-variant-numeric:tabular-nums}
+.goal{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px 17px;margin:0 0 32px}
+.goal-top,.goal-bottom{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted)}
+.goal-top strong{color:var(--white);font-size:13px;font-weight:550}
+.progress{height:5px;background:#20352a;border-radius:9px;margin:13px 0 10px;overflow:hidden}
+.progress span{display:block;width:62.5%;height:100%;background:var(--green);border-radius:9px}
+.section-title{font-size:12px;color:#c6d2ca;font-weight:550;margin:0 0 13px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.action{background:var(--panel);border:1px solid var(--line);border-radius:14px;min-height:105px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--white);font-size:12px}
+.action svg{width:27px;height:27px;stroke:#eaf2ec;stroke-width:1.55;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.action:active{background:var(--panel2);transform:scale(.985)}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,440px);padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:rgba(7,19,15,.96);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);z-index:5}
+.nav button{border:0;background:none;color:#74877c;font:inherit;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:3px}
+.nav button.active{color:var(--green)}.nav svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.page{display:none}.page.active{display:block}
+.setting-row{display:flex;justify-content:space-between;align-items:center;padding:17px 0;border-bottom:1px solid var(--line);font-size:13px}
+.switch{appearance:none;width:40px;height:23px;background:#314238;border-radius:20px;position:relative;outline:none;transition:.2s}
+.switch:before{content:"";position:absolute;width:17px;height:17px;border-radius:50%;background:white;left:3px;top:3px;transition:.2s}
+.switch:checked{background:var(--green)}.switch:checked:before{left:20px}
+input[type=number]{background:var(--panel);border:1px solid var(--line);border-radius:9px;color:white;padding:10px;width:145px;text-align:right;font:inherit}
+h2{font-size:17px;font-weight:550;margin:22px 0}
+.note{font-size:11px;color:var(--muted);line-height:1.7;margin-top:13px}
+.history-list{display:flex;flex-direction:column;gap:9px;margin-top:18px}
+.history-item{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px}
+.history-main{display:flex;flex-direction:column;gap:5px}.history-type{font-size:12px}.history-date,.history-memo{font-size:10px;color:var(--muted)}
+.history-amount{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}.plus{color:var(--green)}.minus{color:#f18c8c}
+.history-right{display:flex;flex-direction:column;align-items:flex-end;gap:9px}
+.history-tools{display:flex;gap:6px}
+.mini-btn{border:1px solid var(--line);background:#10251c;color:#c6d2ca;border-radius:7px;padding:5px 9px;font:inherit;font-size:10px}
+.mini-btn.delete{color:#f18c8c}
+.graph-summary{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px;margin:12px 0}
+.graph-summary small{display:block;color:var(--muted);font-size:10px;margin-bottom:7px}
+.graph-summary strong{font-size:22px;font-variant-numeric:tabular-nums}
+.chart-wrap{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px 10px 12px;overflow:hidden}
+.chart-bars{height:190px;display:flex;align-items:flex-end;justify-content:space-around;gap:7px;border-bottom:1px solid var(--line);padding:10px 2px 0}
+.chart-col{height:100%;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px}
+.chart-value{font-size:9px;color:var(--muted);white-space:nowrap}
+.chart-bar{width:min(28px,70%);min-height:3px;background:var(--green);border-radius:5px 5px 0 0}
+.chart-month{font-size:9px;color:var(--muted);padding-top:8px}
+.chart-legend{font-size:10px;color:var(--muted);margin-top:12px}
+
+.empty{color:var(--muted);font-size:12px;text-align:center;padding:28px 8px;background:var(--panel);border-radius:12px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.68);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:14px}
+.modal-backdrop.open{display:flex}.modal{width:min(100%,420px);background:#0d1d17;border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:env(safe-area-inset-bottom)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal-head h2{margin:0;font-size:17px}
+.close{border:0;background:none;color:var(--muted);font-size:24px}
+.field{display:flex;flex-direction:column;gap:8px;margin:14px 0}.field label{font-size:11px;color:var(--muted)}
+.field input{width:100%;background:#07130f;border:1px solid var(--line);border-radius:10px;color:white;padding:13px;font:inherit;font-size:14px}
+.submit{width:100%;border:0;border-radius:11px;background:var(--green);color:#062013;font:inherit;font-weight:650;padding:14px;margin-top:10px}
+.error{font-size:11px;color:#ff9b9b;min-height:16px;margin-top:7px}
+
+.modal{padding:15px;max-height:85dvh;overflow:auto}.modal-head{margin-bottom:8px}.field{margin:8px 0;gap:4px}.field input{padding:9px}.submit{padding:10px}.compact-row{display:flex;gap:8px;align-items:center}.compact-row>*{flex:1;min-width:0}.modal input[type=number]{width:100%}.modal .note{margin:6px 0}.modal .mini-btn{padding:10px}.modal-backdrop{padding:8px}
+.modal select{background:#07130f;color:white;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:12px;min-width:0}.bonus-choice{display:flex;align-items:center;gap:5px;font-size:12px}.bonus-choice select{flex:1}.bonus-choice select:disabled{opacity:.35} .money-entry{display:flex;align-items:center;gap:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0;overflow:hidden;color:var(--white)} .money-entry input[type=number]{border:0!important;background:transparent!important;min-width:0;width:100%;flex:1;text-align:right;padding-right:0;appearance:textfield;-moz-appearance:textfield} .money-entry input::-webkit-inner-spin-button,.money-entry input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.money-suffix{padding-right:10px;font-size:14px;white-space:nowrap;pointer-events:none}.setting-row .money-entry{width:145px}.money-entry:focus-within{outline:1px solid var(--green)}
+.money-entry input::placeholder{font-size:11px;color:var(--muted)}
+.bonus-choice .money-entry{flex:1;min-width:0}.bonus-choice label{min-width:52px;white-space:nowrap}.bonus-choice select{flex:0 0 65px}.bonus-choice .money-entry input{padding:8px 0;font-size:13px}.bonus-choice .money-suffix{font-size:12px;padding-right:6px}.bonus-choice .money-entry:has(input:disabled){opacity:.35}.modal{max-height:85svh;overflow-y:auto}
+:root{color-scheme:dark;--track:#20352a;--secondary:#c6d2ca;--inactive:#74877c;--switch:#314238;--danger:#f18c8c;--error:#ff9b9b;--on-accent:#062013}
+:root[data-theme="light-green"]{color-scheme:light;--bg:#f7f9f8;--panel:#ffffff;--panel2:#eaf4ee;--green:#16834b;--muted:#52665a;--line:#d5e2d9;--white:#17251d;--track:#dce9df;--secondary:#344c3e;--inactive:#596b60;--switch:#a5b5aa;--danger:#b52d3b;--error:#b52d3b;--on-accent:#ffffff}
+:root[data-theme="dark-gold"]{--bg:#11100e;--panel:#1c1a16;--panel2:#29251d;--green:#d9b76b;--muted:#b2a994;--line:#40382a;--white:#f5f1e8;--track:#393124;--secondary:#ded4bd;--inactive:#a49a85;--switch:#50483a;--danger:#f18c8c;--error:#ff9b9b;--on-accent:#201707}
+:root[data-theme="light-gold"]{color-scheme:light;--bg:#faf8f3;--panel:#ffffff;--panel2:#f3ecdc;--green:#8a641c;--muted:#6e6350;--line:#e4dac5;--white:#292318;--track:#e9dfcb;--secondary:#51452e;--inactive:#746951;--switch:#bcb19b;--danger:#b52d3b;--error:#b52d3b;--on-accent:#ffffff}
+.progress{background:var(--track)}.section-title{color:var(--secondary)}.action svg{stroke:var(--white)}.action svg circle[fill="#eaf2ec"]{fill:var(--white)}.nav{background:var(--bg)}.nav button{color:var(--inactive)}.nav button.active{color:var(--green)}.switch{background:var(--switch)}.switch:checked{background:var(--green)}.mini-btn{background:var(--panel2);color:var(--secondary)}.mini-btn.delete,.minus{color:var(--danger)}.modal{background:var(--panel)}.field input,.modal select{background:var(--bg);color:var(--white)}input[type=number]{color:var(--white)}.submit{color:var(--on-accent)}.error{color:var(--error)}
+.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 16px}.theme-option{display:flex;align-items:center;gap:7px;text-align:left;background:var(--panel);color:var(--white);border:1px solid var(--line);border-radius:10px;padding:10px 7px;font:inherit;font-size:11px;min-width:0}.theme-option[aria-pressed="true"]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}.theme-swatch{width:24px;height:24px;flex:none;border:1px solid #aaa;border-radius:50%;background:linear-gradient(135deg,var(--sw-bg) 50%,var(--sw-accent) 50%)}
+.graph-switch{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}.graph-switch button{flex:1;border:0;border-radius:7px;background:transparent;color:var(--muted);padding:9px;font:inherit;font-size:12px}.graph-switch button[aria-pressed=true]{background:var(--panel2);color:var(--green);font-weight:650}.graph-change{font-size:11px;color:var(--muted);margin-top:9px}.graph-change b{color:var(--white)}.graph-total{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}.graph-total:last-child{border:0;color:var(--green)}
+</style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="つみたてポリス">
+</head>
+<body>
+<main class="app">
+<section class="page active" id="home">
+  <div class="balance-label">現在の貯金額</div>
+  <div class="balance" id="balance">¥1,250,000</div>
+  <div class="goal" id="goalCard">
+    <div class="goal-top"><span>目標金額</span><strong id="goalAmount">¥2,000,000</strong></div>
+    <div class="progress"><span id="progressBar"></span></div>
+    <div class="goal-bottom"><span>達成率</span><span id="progressText">62.5%</span></div>
+  </div>
+  <h3 class="section-title">入出金メニュー</h3>
+  <div class="actions">
+    <button class="action" >
+      <!-- Banknote with plus -->
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3.5" y="8" width="25" height="16" rx="2.5"/><path d="M7 12c1.4 0 2.5-1.1 2.5-2.5M25 12c-1.4 0-2.5-1.1-2.5-2.5M7 20c1.4 0 2.5 1.1 2.5 2.5M25 20c-1.4 0-2.5 1.1-2.5 2.5"/><circle cx="16" cy="16" r="3.5"/><path d="M16 14.5v3M14.5 16h3"/></svg>
+      <span>入金</span>
+    </button>
+    <button class="action" >
+      <!-- Piggy bank -->
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 13.5c1.4-3 4.5-4.8 8.8-4.8 4.6 0 7.7 2 8.8 5.2l2.4 1.2v5.2l-3.3.8c-.9 1.7-2.5 2.8-4.7 3.3v2.1h-4v-1.8h-3.5v1.8h-4v-3.4c-2.1-1.5-3.1-3.8-3.1-6.2 0-1.5.4-2.7 1.2-3.7z"/><path d="M12 8.8 10.5 5.5l4.8 2.2M16 9V6.5M15 6.5h3M22.8 14.7h.1M3.8 16.2 2 14.8M26.5 15.5l2-1.3"/><circle cx="19.8" cy="13.1" r=".8" fill="#eaf2ec" stroke="none"/><path d="M12 15.5h4"/></svg>
+      <span>積立</span>
+    </button>
+    <button class="action" >
+      <!-- Flying banknote with wings -->
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 13.5 20.5 11l4 8.5L14 22z"/><path d="M13.2 14.8c1.4.4 2.1 1.3 2.2 2.6-.9.7-1.8 1-2.8.8M18.2 13.5c-.1 1.2.4 2.1 1.5 2.8"/><path d="M10 14.2 6.5 11c-.5 2.6.1 4.5 2.2 5.8-2.1.1-3.7 1.2-4.7 3.2 3.1.2 5.3-.6 6.7-2.4M22 11.7l2.4-4.1c1.2 2.3 1.1 4.3-.4 6.1 2-.6 3.9-.1 5.4 1.5-2.9 1.1-5.2.9-7-.1M15 23l-1.2 3.1M19.5 21.8l.4 3.1"/></svg>
+      <span>出金</span>
+    </button>
+  </div>
+</section>
+<section class="page" id="history"><h2>履歴</h2><div id="historyList" class="history-list"></div></section>
+<section class="page" id="graph"><h2 id="graphHeading">貯金額の推移</h2><div class="graph-switch" style="margin-bottom:12px" aria-label="表示切替"><button type="button" data-graph-view="history" aria-pressed="true">グラフ</button><button type="button" data-graph-view="simulation" aria-pressed="false">シミュレーション</button></div><div id="graphContent"></div></section>
+<section class="page" id="settings">
+  <h2>設定</h2><div class="setting-row"><span>カラーテーマ</span></div><div class="theme-grid" role="group" aria-label="カラーテーマ"><button type="button" class="theme-option" data-theme-choice="dark-green" aria-pressed="false"><span class="theme-swatch" style="--sw-bg:#07130f;--sw-accent:#42d477"></span>ブラック×グリーン</button><button type="button" class="theme-option" data-theme-choice="light-green" aria-pressed="false"><span class="theme-swatch" style="--sw-bg:#ffffff;--sw-accent:#16834b"></span>ホワイト×グリーン</button><button type="button" class="theme-option" data-theme-choice="dark-gold" aria-pressed="false"><span class="theme-swatch" style="--sw-bg:#11100e;--sw-accent:#d9b76b"></span>ブラック×ゴールド</button><button type="button" class="theme-option" data-theme-choice="light-gold" aria-pressed="false"><span class="theme-swatch" style="--sw-bg:#ffffff;--sw-accent:#8a641c"></span>ホワイト×ゴールド</button></div>
+  <div class="setting-row"><span>初期貯金額</span><button type="button" class="mini-btn" id="editInitial"></button></div>
+  <p class="note">初回登録した貯金額を修正できます。入出金・積立履歴は変更されません。</p>
+  <div class="setting-row"><span>目標金額を表示する</span><input class="switch" id="showGoal" type="checkbox" checked></div>
+  <div class="setting-row"><span>目標金額（円）</span><input id="goalInput" type="number" min="0.001" step="0.001" value="2000"></div>
+  <p class="note">表示をOFFにしても目標金額は保存されます。再度ONにすると、設定した金額がホーム画面に表示されます。</p>
+<div class="setting-row"><span>バックアップ・復元</span></div><button type="button" class="mini-btn" id="backupExport">バックアップを保存</button> <button type="button" class="mini-btn" id="backupImport">復元する</button><input type="file" id="backupFile" accept=".json,application/json" hidden><p class="note">JSONファイルを端末に保存します。復元すると現在のデータは上書きされます。</p><p class="note" id="backupStatus" aria-live="polite"></p></section>
+</main>
+<div class="modal-backdrop" id="transactionModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<form class="modal" id="transactionForm">
+<div class="modal-head"><h2 id="modalTitle">入金</h2><button type="button" class="close" id="closeModal" aria-label="閉じる">×</button></div>
+<div class="field"><label for="transactionAmount">金額（円）</label><input id="transactionAmount" type="number" min="0.001" step="0.001" inputmode="decimal" placeholder="例：10" required></div>
+<div class="field"><label for="transactionDate">日付</label><input id="transactionDate" type="date" required></div>
+<div class="field"><label for="transactionMemo">メモ（任意）</label><input id="transactionMemo" type="text" maxlength="40" placeholder="例：毎月の給料から"></div>
+<div class="error" id="formError" aria-live="polite"></div><button class="submit" type="submit">登録する</button>
+</form></div>
+<div class="modal-backdrop" id="planModal"><form class="modal" id="planForm"><div class="modal-head"><h2>積立設定</h2><button type="button" class="close" data-close="planModal">×</button></div>
+
+<div class="field"><label>毎月の積立金額（円）・日（1〜31）</label><div class="compact-row"><input id="monthlyAmount" placeholder="未設定" type="number" min="0" step="0.001" inputmode="decimal"><select id="monthlyDay" aria-label="毎月の積立日" required></select></div></div>
+
+<div class="field"><label>ボーナス月・積立日・金額（円）</label><div id="bonusMonths" style="display:grid;grid-template-columns:1fr;gap:6px"></div><button type="button" class="mini-btn" id="addBonus">＋ ボーナス月を追加</button></div>
+<div class="setting-row"><span>年間積立予定額</span><strong id="annualPlan"></strong></div><p class="note">設定翌日以降の積立を起動時に記録。月末を超える日は月末に反映します。</p><button class="submit">設定を保存</button><button type="button" class="mini-btn" id="manualPlan" style="width:100%;margin-top:8px">今回の積立を手動入力</button></form></div>
+<div class="modal-backdrop" id="deleteModal"><div class="modal"><div class="modal-head"><h2>履歴を削除</h2><button class="close" data-close="deleteModal">×</button></div><p id="deleteText"></p><p class="note">貯金額にも反映されます。</p><button class="submit" id="confirmDelete">削除する</button><button class="mini-btn" data-close="deleteModal" style="width:100%;margin-top:8px">キャンセル</button></div></div>
+<div class="modal-backdrop" id="initialModal" role="dialog" aria-modal="true" aria-labelledby="initialTitle"><form class="modal" id="initialForm"><div class="modal-head"><h2 id="initialTitle">初期貯金額を修正</h2><button type="button" class="close" data-close="initialModal">×</button></div><div class="field"><label for="initialAmount">初期貯金額（円）</label><input id="initialAmount" type="number" min="0" step="0.001" inputmode="decimal" required></div><p class="note">差額を現在の貯金額に反映します。</p><div class="error" id="initialError" aria-live="polite"></div><button class="submit" type="submit">保存する</button></form></div>
+<div class="modal-backdrop" id="restoreModal" style="z-index:50;align-items:center"><div class="modal"><div class="modal-head"><h2>バックアップの復元</h2></div><p id="restoreSummary" class="note"></p><p class="note">現在のデータを上書きします。続行しますか？</p><button type="button" class="submit" id="restoreConfirm">復元する</button><button type="button" class="mini-btn" id="restoreCancel">キャンセル</button></div></div><div class="modal-backdrop" id="setupModal" role="dialog" aria-modal="true" aria-labelledby="setupTitle" style="z-index:40;align-items:center"><form class="modal" id="setupForm"><div class="modal-head"><h2 id="setupTitle">現在の貯金額を設定</h2></div><p class="note">これまでに貯めた金額を入力してください。0円から始められます。</p><div class="field"><label for="setupAmount">現在の貯金額（円）</label><input id="setupAmount" type="number" min="0" step="0.001" inputmode="decimal" placeholder="0" required></div><div class="error" id="setupError" aria-live="polite"></div><button class="submit" type="submit">はじめる</button><button type="button" class="mini-btn" id="setupRestore" style="margin-top:8px;width:100%">バックアップから復元</button><p class="note" id="setupBackupStatus" aria-live="polite"></p></form></div>
+<nav class="nav">
+<button class="active" data-page="home"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>ホーム</button>
+<button data-page="history"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10M4 20h10"/></svg>履歴</button>
+<button data-page="graph"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17M7 15l4-4 3 2 5-7"/></svg>グラフ</button>
+<button data-page="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.9l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8z"/></svg>設定</button>
+</nav>
+<script>
+const $=s=>document.querySelector(s);
+const storage={
+ get(key,fallback=null){try{const v=localStorage.getItem(key);return v===null?fallback:v;}catch(e){return fallback;}},
+ set(key,value){try{localStorage.setItem(key,String(value));}catch(e){}}
+};
+
+const themeNames=['dark-green','light-green','dark-gold','light-gold'];
+function applyTheme(value){const theme=themeNames.includes(value)?value:'dark-green';document.documentElement.dataset.theme=theme;document.querySelectorAll('[data-theme-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeChoice===theme)));document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();storage.set('sp_theme',theme);}
+document.querySelectorAll('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>applyTheme(b.dataset.themeChoice)));
+applyTheme(storage.get('sp_theme','dark-green'));
+
+const yen=v=>Math.round(Number(v)*1000);
+const goalInput=$('#goalInput'), showGoal=$('#showGoal'), goalCard=$('#goalCard');
+const moneyFormat=n=>'¥'+Number(n||0).toLocaleString('ja-JP');
+const initialBalance=0;
+let needsSetup=storage.get("sp_initialized")!=="1" && storage.get("sp_state_v3")===null && storage.get("sp_balance")===null;
+let balance=Number(storage.get('sp_balance'));
+if(!Number.isFinite(balance)) balance=initialBalance;
+let transactions=[];
+try{transactions=JSON.parse(storage.get('sp_transactions','[]'));if(!Array.isArray(transactions))transactions=[];}catch(e){transactions=[];}
+let currentType='入金';
+let editingId=null;
+document.querySelectorAll('.action').forEach((button,index)=>{
+ button.addEventListener('click',()=>index===1?openPlan():openTransaction(['入金','積立','出金'][index]));
+});
+function saveData(){storage.set('sp_state_v3',JSON.stringify({balance,transactions,plan}));storage.set('sp_balance',balance);storage.set('sp_transactions',JSON.stringify(transactions));}
+const today=()=>new Date().toLocaleDateString('sv-SE');
+let plan={enabled:true,monthly:0,day:25,bonus:0,bonusDays:{},bonusDay:25,months:[6,12],last:today()};
+try{const state=JSON.parse(storage.get('sp_state_v3','null'));if(state){balance=state.balance;transactions=state.transactions;plan=state.plan;}}catch(e){}
+if(!plan.enabled)plan.last=today();
+plan.enabled=true;
+plan.bonusDays=plan.bonusDays||Object.fromEntries(plan.months.map(m=>[m,plan.bonusDay||25]));
+plan.bonusAmounts=plan.bonusAmounts||Object.fromEntries(Array.from({length:12},(_,i)=>[i+1,plan.bonus||0]));
+const dayOptions=Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}日</option>`).join('');
+$('#monthlyDay').innerHTML=dayOptions;
+const monthOptions=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}月</option>`).join('');
+const selectedMonths=()=>Array.from($('#bonusMonths').querySelectorAll('.bonus-month'),x=>Number(x.value));
+function annual(){const rows=[...$('#bonusMonths').children];for(const row of rows){const sel=row.querySelector('.bonus-month');for(const opt of sel.options)opt.disabled=opt.value!==sel.value&&selectedMonths().includes(Number(opt.value));}$('#addBonus').disabled=rows.length>=12;$('#annualPlan').textContent=moneyFormat(yen($('#monthlyAmount').value)*12+rows.reduce((sum,row)=>sum+yen(row.querySelector('input').value),0));}
+function addBonus(m,day=25,amount=0){const row=document.createElement('div');row.className='bonus-choice';row.innerHTML=`<select class="bonus-month" aria-label="ボーナス月">${monthOptions}</select><select class="bonus-day" aria-label="積立日">${dayOptions}</select><div class="money-entry"><input aria-label="積立金額（千円単位）" type="number" min="0" step="0.001" inputmode="decimal"><span class="money-suffix">,000</span></div><button type="button" class="mini-btn delete" aria-label="削除">×</button>`;row.querySelector('.bonus-month').value=m;row.querySelector('.bonus-day').value=day;const input=row.querySelector('input');input.value=amount?amount/1000:'';const update=()=>row.querySelector('.money-suffix').textContent=input.value.includes('.')?' ×1,000':',000';input.addEventListener('input',update);update();row.querySelector('button').onclick=()=>{row.remove();annual();};$('#bonusMonths').append(row);annual();}
+$('#addBonus').onclick=()=>{const m=Array.from({length:12},(_,i)=>i+1).find(m=>!selectedMonths().includes(m));if(m)addBonus(m);};
+function openPlan(){ $('#monthlyAmount').value=plan.monthly===0?'':plan.monthly/1000;$('#monthlyDay').value=plan.day;$('#bonusMonths').replaceChildren();for(const m of plan.months)addBonus(m,plan.bonusDays[m]||25,plan.bonusAmounts[m]||0);annual();$('#planModal').classList.add('open'); }
+$('#planForm').addEventListener('input',annual);
+$('#planForm').addEventListener('change',annual);
+$('#planForm').addEventListener('submit',e=>{e.preventDefault();runPlan();plan={enabled:true,monthly:yen($('#monthlyAmount').value),day:Number($('#monthlyDay').value),bonusAmounts:Object.fromEntries([...$('#bonusMonths').children].map(r=>[r.querySelector('.bonus-month').value,yen(r.querySelector('input').value)])),bonusDays:Object.fromEntries([...$('#bonusMonths').children].map(r=>[r.querySelector('.bonus-month').value,Number(r.querySelector('.bonus-day').value)])),months:selectedMonths(),last:today()};saveData();refresh();$('#planModal').classList.remove('open');});
+$('#manualPlan').onclick=()=>{$('#planModal').classList.remove('open');openTransaction('積立');};
+function advancePlan(state,end){const {plan,transactions}=state;if(plan.last>=end)return false;const start=new Date(plan.last+'T12:00:00'),now=new Date(end+'T12:00:00');for(let d=new Date(start.getFullYear(),start.getMonth(),1,12);d<=now;d.setMonth(d.getMonth()+1)){const y=d.getFullYear(),m=d.getMonth(),max=new Date(y,m+1,0).getDate();for(const [kind,amount,day,active] of [['monthly',plan.monthly,plan.day,true],['bonus',plan.bonusAmounts[m+1],plan.bonusDays[m+1]||25,plan.months.includes(m+1)]]){if(!active||!Number.isSafeInteger(amount)||amount<=0)continue;const date=new Date(y,m,Math.min(day,max),12).toLocaleDateString('sv-SE');const id='auto-'+kind+'-'+date;if(date>plan.last&&date<=end&&!transactions.some(t=>t.id===id)){transactions.push({id,type:'積立',amount,date,memo:kind==='monthly'?'毎月の自動積立':'ボーナス自動積立',createdAt:Date.now()});state.balance+=amount;}}}plan.last=end;return true;}
+function runPlan(){if(needsSetup)return;const state={balance,transactions,plan};if(!advancePlan(state,today()))return;balance=state.balance;saveData();refresh();renderGraph();}
+
+
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$('#'+b.dataset.close).classList.remove('open'));
+let deleteId=null;
+$('#confirmDelete').onclick=()=>{const t=transactions.find(x=>x.id===deleteId);if(t){balance-=t.type==='出金'?-t.amount:t.amount;transactions=transactions.filter(x=>x.id!==t.id);saveData();refresh();renderGraph();}deleteId=null;$('#deleteModal').classList.remove('open');};
+
+function openingBalance(){return balance-transactions.reduce((sum,t)=>sum+(t.type==='出金'?-t.amount:t.amount),0);}
+$('#editInitial').onclick=()=>{ $('#initialAmount').value=openingBalance()/1000;$('#initialError').textContent='';$('#initialModal').classList.add('open');};
+$('#initialForm').addEventListener('submit',e=>{e.preventDefault();const raw=$('#initialAmount').value,amount=yen(raw);const next=balance+amount-openingBalance();if(raw===''||!Number.isSafeInteger(amount)||amount<0){$('#initialError').textContent='0円以上の整数を入力してください。';return;}if(!Number.isSafeInteger(next)||next<0){$('#initialError').textContent='修正後の貯金額が有効な範囲になるよう入力してください。';return;}balance=next;saveData();refresh();renderGraph();$('#initialModal').classList.remove('open');});
+function refresh(){
+ $('#editInitial').textContent=moneyFormat(openingBalance())+'  変更';
+ const target=goalInput.value!==''&&Number.isSafeInteger(yen(goalInput.value))&&yen(goalInput.value)>0?yen(goalInput.value):Number(storage.get('sp_goal','2000000'));
+ $('#goalAmount').textContent=moneyFormat(target);
+ const percent=balance/target*100;
+ $('#progressBar').style.width=Math.min(100,percent)+'%';
+ $('#progressText').textContent=percent.toFixed(1)+'%';
+ $('#balance').textContent=moneyFormat(balance);
+ goalCard.style.display=showGoal.checked?'block':'none';
+ storage.set('sp_goal',target);storage.set('sp_showGoal',showGoal.checked?'1':'0');
+ renderHistory();
+}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderHistory(){
+ const list=$('#historyList');
+ if(!transactions.length){list.innerHTML='<div class="empty">まだ履歴はありません</div>';return;}
+ list.innerHTML=[...transactions].sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.createdAt-a.createdAt).map(t=>{
+  const out=t.type==='出金';
+  return `<div class="history-item"><div class="history-main"><span class="history-type">${escapeHtml(t.type)}</span><span class="history-date">${escapeHtml(t.date)}</span>${t.memo?`<span class="history-memo">${escapeHtml(t.memo)}</span>`:''}</div><div class="history-right"><span class="history-amount ${out?'minus':'plus'}">${out?'−':'+'}${moneyFormat(t.amount)}</span><div class="history-tools"><button class="mini-btn" data-edit="${escapeHtml(t.id)}">編集</button><button class="mini-btn delete" data-delete="${escapeHtml(t.id)}">削除</button></div></div></div>`;
+ }).join('');
+}
+let graphMode='month', graphView='history';
+document.querySelectorAll('[data-graph-view]').forEach(b=>b.addEventListener('click',()=>{graphView=b.dataset.graphView;renderGraph();}));
+function graphData(mode,now,tx,balance){
+ const signed=t=>t.type==='出金'?-Number(t.amount):Number(t.amount);
+ const baseline=balance-tx.reduce((sum,t)=>sum+signed(t),0);
+ const end=now.toLocaleDateString('sv-SE');
+ const key=d=>String(d).slice(0,mode==='month'?7:4);
+ const current=key(end), periods=[];
+ for(let i=(mode==='month'?11:4);i>=0;i--){const d=mode==='month'?new Date(now.getFullYear(),now.getMonth()-i,1):new Date(now.getFullYear()-i,0,1);const k=key(d.toLocaleDateString('sv-SE'));periods.push({key:k,label:mode==='month'?`${d.getMonth()+1}月`:`${d.getFullYear()}年`});}
+ const valid=tx.filter(t=>String(t.date)<=end);
+ const at=k=>baseline+valid.filter(t=>key(t.date)<=k).reduce((sum,t)=>sum+signed(t),0);
+ const totals=k=>{const out={'入金':0,'積立':0,'出金':0};for(const t of valid)if(key(t.date)===k&&Object.hasOwn(out,t.type))out[t.type]+=Number(t.amount);return out;};
+ return {values:periods.map(p=>({...p,value:at(p.key)})),totals:totals(current),change:at(current)-at(periods.at(-2).key)};
+}
+function simulate(now, balance, plan, target){
+ const start=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12), years=[1,3,5,10], results=[], events=[];
+ const annual=Number(plan.monthly||0)*12+plan.months.reduce((s,m)=>s+Number(plan.bonusAmounts[m]||0),0);
+ let reached=target>0&&balance>=target?start:null;
+ const horizon=annual>0&&target>balance?Math.min(100,Math.max(10,Math.ceil((target-balance)/annual)+1)):10;
+ for(let i=0;i<=horizon*12;i++){const d=new Date(start.getFullYear(),start.getMonth()+i,1,12),y=d.getFullYear(),m=d.getMonth(),max=new Date(y,m+1,0).getDate();
+ for(const [amount,day] of [[plan.monthly,plan.day],[plan.months.includes(m+1)?plan.bonusAmounts[m+1]:0,plan.bonusDays[m+1]||25]]){const date=new Date(y,m,Math.min(day,max),12);if(date>start&&Number(amount)>0)events.push({date,amount:Number(amount)});}}
+ events.sort((a,b)=>a.date-b.date);let total=balance;for(const e of events){total+=e.amount;if(!reached&&target>0&&total>=target)reached=e.date;}
+ for(const n of years){const y=start.getFullYear()+n,m=start.getMonth(),end=new Date(y,m,Math.min(start.getDate(),new Date(y,m+1,0).getDate()),12);results.push({n,value:balance+events.filter(e=>e.date<=end).reduce((s,e)=>s+e.amount,0)});}
+ return {annual,results,reached};
+}
+function simulationHTML(now){const target=showGoal.checked?Number(storage.get('sp_goal','2000000')):0;const {annual,results,reached}=simulate(now,balance,plan,target);const vals=[{n:0,value:balance},...results],lo=Math.min(0,...vals.map(v=>v.value)),hi=Math.max(1,...vals.map(v=>v.value)),x=n=>38+n*27,y=v=>12+(hi-v)/(hi-lo)*115;
+ return `<div class="graph-summary"><small>積立シミュレーション</small><div class="graph-total"><span>年間積立予定額</span><b>${moneyFormat(annual)}</b></div><svg viewBox="0 0 336 150" role="img" aria-label="将来の貯金額" style="width:100%;display:block;margin-top:12px"><line x1="38" x2="308" y1="127" y2="127" stroke="var(--line)"/><polyline points="${vals.map(v=>`${x(v.n)},${y(v.value)}`).join(' ')}" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-dasharray="5 3"/>${vals.map(v=>`<circle cx="${x(v.n)}" cy="${y(v.value)}" r="3" fill="var(--green)"/><text x="${x(v.n)}" y="143" text-anchor="middle" font-size="9" fill="var(--muted)">${v.n?v.n+'年':'現在'}</text>`).join('')}</svg>${results.map(v=>`<div class="graph-total"><span>${v.n}年後</span><b>${moneyFormat(v.value)}</b></div>`).join('')}${target>0?`<div class="graph-total"><span>目標達成予定日</span><b>${balance>=target?'達成済み':reached?reached.toLocaleDateString('ja-JP'):annual?'100年以内の達成なし':'積立額未設定'}</b></div>`:''}<div class="note">現在の積立設定を継続した場合の試算です。利息・臨時入出金は含みません。</div></div>`;
+}
+function renderGraph(){
+ const root=$('#graphContent'), now=new Date();
+ document.querySelectorAll('[data-graph-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.graphView===graphView)));
+ $('#graphHeading').textContent=graphView==='simulation'?'積立シミュレーション':'貯金額の推移';
+ if(graphView==='simulation'){root.innerHTML=simulationHTML(now);return;}
+ const {values,totals,change}=graphData(graphMode,now,transactions,balance);
+ const monthly=graphMode==='month', min=Math.min(0,...values.map(v=>v.value)),max=Math.max(1,...values.map(v=>v.value));
+ const x=i=>42+i* (276/(values.length-1)),y=v=>15+(max-v)/(max-min)*132;
+ const short=v=>Math.abs(v)>=10000?`${Number((v/10000).toFixed(1))}万`:v.toLocaleString('ja-JP');
+ const points=values.map((v,i)=>`${x(i)},${y(v.value)}`).join(' ');
+ const signedMoney=v=>(v>0?'+':v<0?'−':'')+moneyFormat(Math.abs(v));
+ root.innerHTML=`<div class="graph-switch"><button data-mode="month" aria-pressed="${monthly}">月別</button><button data-mode="year" aria-pressed="${!monthly}">年別</button></div><div class="graph-summary"><small>現在の貯金額</small><strong>${moneyFormat(balance)}</strong><div class="graph-change">${monthly?'前月末比':'前年末比'} <b>${signedMoney(change)}</b></div></div><div class="chart-wrap"><svg viewBox="0 0 336 180" role="img" aria-label="貯金額の推移" style="width:100%;display:block;overflow:visible">${[0,1,2,3].map(i=>{const v=max-(max-min)*i/3;return `<line x1="42" x2="318" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="37" y="${y(v)+3}" text-anchor="end" fill="var(--muted)" font-size="9">${short(Math.round(v))}</text>`}).join('')}<polyline points="${points}" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linejoin="round"/>${values.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v.value)}" r="3" fill="var(--green)"><title>${v.key}: ${moneyFormat(v.value)}</title></circle>${!monthly||i%2===0||i===values.length-1?`<text x="${x(i)}" y="166" text-anchor="middle" fill="var(--muted)" font-size="9">${v.label}</text>`:''}`).join('')}</svg><div class="chart-legend">${monthly?'直近12か月':'直近5年'}の期末残高（当期は本日まで）</div></div><div class="graph-summary"><small>${monthly?'今月':'今年'}の入出金</small>${Object.entries(totals).map(([k,v])=>`<div class="graph-total"><span>${k}</span><b>${moneyFormat(v)}</b></div>`).join('')}<div class="graph-total"><span>純増減</span><b>${signedMoney(totals['入金']+totals['積立']-totals['出金'])}</b></div></div><div class="note">初期貯金額を基準に履歴から過去の残高を計算しています。記録開始前の実際の残高は不明です。</div>`;
+ root.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{graphMode=b.dataset.mode;renderGraph();});
+}
+function openTransaction(type){
+ editingId=null;currentType=type;$('#modalTitle').textContent=type;$('#transactionAmount').value='';
+ $('#transactionDate').value=new Date().toLocaleDateString('sv-SE');$('#transactionMemo').value='';
+ $('#formError').textContent='';$('#transactionModal').classList.add('open');
+ 
+}
+function closeTransaction(){$('#transactionModal').classList.remove('open');editingId=null;}
+function editTransaction(id){
+ const t=transactions.find(x=>x.id===id);if(!t)return;
+ editingId=id;currentType=t.type;$('#modalTitle').textContent='履歴を編集';
+ $('#transactionAmount').value=t.amount/1000;$('#transactionDate').value=t.date;$('#transactionMemo').value=t.memo||'';
+ $('#formError').textContent='';$('#transactionModal').classList.add('open');
+}
+$('#transactionForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const amount=Math.floor(yen($('#transactionAmount').value)),date=$('#transactionDate').value,memo=$('#transactionMemo').value.trim(),error=$('#formError');
+ if(!Number.isSafeInteger(amount)||amount<=0){error.textContent='1円以上の金額を入力してください。';return;}
+ if(!date){error.textContent='日付を入力してください。';return;}
+ const old=editingId?transactions.find(t=>t.id===editingId):null;
+ const baseBalance=old?balance-(old.type==='出金'?-old.amount:old.amount):balance;
+ if(currentType==='出金'&&amount>baseBalance){error.textContent='現在の貯金額を超える出金はできません。';return;}
+ balance=baseBalance+(currentType==='出金'?-amount:amount);
+ if(old){old.type=currentType;old.amount=amount;old.date=date;old.memo=memo;}
+ else{transactions.push({id:String(Date.now())+Math.random().toString(16).slice(2),type:currentType,amount,date,memo,createdAt:Date.now()});}
+ saveData();refresh();closeTransaction();
+});
+$('#historyList').addEventListener('click',e=>{
+ const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');
+ if(edit)editTransaction(edit.dataset.edit);
+ if(del){
+  const t=transactions.find(x=>x.id===del.dataset.delete);if(!t)return;
+  deleteId=t.id;$('#deleteText').textContent=`${t.date}の${t.type} ${moneyFormat(t.amount)}を削除しますか？`;$('#deleteModal').classList.add('open');
+ }
+});
+$('#closeModal').addEventListener('click',closeTransaction);
+$('#transactionModal').addEventListener('click',e=>{if(e.target===$('#transactionModal'))closeTransaction();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTransaction();});
+goalInput.value=Number(storage.get('sp_goal','2000000'))/1000;
+showGoal.checked=storage.get('sp_showGoal','1')==='1';
+goalInput.addEventListener('input',refresh);showGoal.addEventListener('change',refresh);
+document.querySelectorAll('.nav button').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===btn));
+ document.querySelectorAll('.page').forEach(page=>page.classList.toggle('active',page.id===btn.dataset.page));
+ if(btn.dataset.page==='history')renderHistory();
+ if(btn.dataset.page==='graph')renderGraph();
+}));
+$('#setupForm').addEventListener('submit',e=>{e.preventDefault();const raw=$('#setupAmount').value;const amount=yen(raw);if(raw===''||!Number.isSafeInteger(amount)||amount<0){$('#setupError').textContent='0円以上の整数を入力してください。';return;}balance=amount;plan.last=today();needsSetup=false;saveData();storage.set('sp_initialized','1');$('#setupModal').classList.remove('open');refresh();renderGraph();});
+for(const id of ['goalInput','transactionAmount','monthlyAmount','initialAmount','setupAmount']){const el=$('#'+id),wrap=document.createElement('div'),suffix=document.createElement('span');wrap.className='money-entry';suffix.className='money-suffix';suffix.textContent=',000';suffix.setAttribute('aria-hidden','true');el.before(wrap);wrap.append(el,suffix);el.setAttribute('aria-label',(el.getAttribute('aria-label')||el.labels?.[0]?.textContent||id)+'（千円単位）');const update=()=>{suffix.textContent=el.value.includes('.')?' ×1,000':',000';};el.addEventListener('input',update);const observer=new MutationObserver(update);document.querySelectorAll('.modal-backdrop').forEach(m=>observer.observe(m,{attributes:true,attributeFilter:['class']}));update();}
+
+const backupStatus=msg=>{ $('#backupStatus').textContent=msg; $('#setupBackupStatus').textContent=msg; };
+function backupSnapshot(){return {app:'tsumitate-police',version:1,exportedAt:new Date().toISOString(),balance,transactions,plan,goal:Number(storage.get('sp_goal','2000000')),showGoal:showGoal.checked,theme:document.documentElement.dataset.theme};}
+function validateBackup(b){
+ const amount=n=>Number.isSafeInteger(n)&&n>=0, day=n=>Number.isInteger(n)&&n>=1&&n<=31;
+ const date=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!isNaN(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+ const fail=()=>{throw Error('対応していない、または破損したバックアップです。');};
+ if(!b||b.app!=='tsumitate-police'||b.version!==1||!Number.isSafeInteger(b.balance)||!amount(b.goal)||!b.goal||typeof b.showGoal!=='boolean'||!themeNames.includes(b.theme)||!Array.isArray(b.transactions))fail();
+ const ids=new Set();for(const t of b.transactions){if(!t||typeof t.id!=='string'||!t.id||ids.has(t.id)||!['入金','積立','出金'].includes(t.type)||!amount(t.amount)||!t.amount||!date(t.date)||typeof t.memo!=='string'||!amount(t.createdAt))fail();ids.add(t.id);}
+ const p=b.plan;if(!p||!amount(p.monthly)||!day(p.day)||!date(p.last)||!Array.isArray(p.months)||new Set(p.months).size!==p.months.length||!p.bonusDays||!p.bonusAmounts)fail();
+ for(const m of p.months)if(!Number.isInteger(m)||m<1||m>12||!day(p.bonusDays[m])||!amount(p.bonusAmounts[m]))fail();
+ return b;
+}
+$('#backupExport').onclick=()=>{try{const blob=new Blob([JSON.stringify(backupSnapshot(),null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='tsumitate-police-'+today()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);backupStatus('保存先を確認してください。');}catch(e){backupStatus('バックアップを作成できませんでした。');}};
+let pendingBackup=null;
+$('#backupImport').onclick=$('#setupRestore').onclick=()=>$('#backupFile').click();
+$('#backupFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>20*1024*1024)throw Error('ファイルが大きすぎます。');pendingBackup=validateBackup(JSON.parse(await f.text()));$('#restoreSummary').textContent='貯金額 '+moneyFormat(pendingBackup.balance)+' ／ 履歴 '+pendingBackup.transactions.length+'件';$('#restoreModal').classList.add('open');}catch(err){pendingBackup=null;backupStatus('復元できません。正しいバックアップファイルを選択してください。');}};
+$('#restoreCancel').onclick=()=>{pendingBackup=null;$('#restoreModal').classList.remove('open');};
+$('#restoreConfirm').onclick=()=>{if(!pendingBackup)return;const b=pendingBackup;const entries={sp_state_v3:JSON.stringify({balance:b.balance,transactions:b.transactions,plan:b.plan}),sp_balance:String(b.balance),sp_transactions:JSON.stringify(b.transactions),sp_goal:String(b.goal),sp_showGoal:b.showGoal?'1':'0',sp_theme:b.theme,sp_initialized:'1'};let old={};try{for(const k of Object.keys(entries))old[k]=localStorage.getItem(k);for(const [k,v] of Object.entries(entries))localStorage.setItem(k,v);}catch(e){for(const [k,v] of Object.entries(old)){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(_){}}backupStatus('保存に失敗しました。ブラウザの保存設定を確認してください。');$('#restoreModal').classList.remove('open');pendingBackup=null;return;}balance=b.balance;transactions=b.transactions;plan=b.plan;needsSetup=false;goalInput.value=b.goal/1000;showGoal.checked=b.showGoal;applyTheme(b.theme);pendingBackup=null;$('#restoreModal').classList.remove('open');$('#setupModal').classList.remove('open');refresh();renderGraph();runPlan();backupStatus('復元しました。');};
+
+refresh();renderGraph();
+if(needsSetup){$('#setupModal').classList.add('open');}else{saveData();storage.set('sp_initialized','1');runPlan();}
+window.addEventListener("focus",runPlan);document.addEventListener("visibilitychange",()=>{if(!document.hidden)runPlan();});setInterval(runPlan,60000);
+</script>
+<script>if ('serviceWorker' in navigator && location.protocol !== 'file:') { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.warn)); }</script>
+</body></html>
