@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja">
-<head><meta name="app-version" content="30">
+<head><meta name="app-version" content="31">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#07130f">
@@ -120,7 +120,7 @@ h2{font-size:17px;font-weight:550;margin:22px 0}
   <div class="setting-row"><span>目標金額を表示する</span><input class="switch" id="showGoal" type="checkbox" checked></div>
   <div class="setting-row"><span>目標金額（円）</span><input id="goalInput" type="number" min="0.001" step="0.001" value="2000"></div>
   <p class="note">表示をOFFにしても目標金額は保存されます。再度ONにすると、設定した金額がホーム画面に表示されます。</p>
-<div class="setting-row"><span>バックアップ・復元</span></div><button type="button" class="mini-btn" id="backupExport">バックアップを保存</button> <button type="button" class="mini-btn" id="backupImport">復元する</button><input type="file" id="backupFile" accept=".json,application/json" hidden><p class="note">JSONファイルを端末に保存します。復元すると現在のデータは上書きされます。</p><p class="note" id="backupStatus" aria-live="polite"></p><div class="setting-row"><span>アプリバージョン</span><strong>Ver.30</strong></div><button type="button" class="mini-btn" id="checkUpdate">更新を確認</button> <button type="button" class="mini-btn" id="applyUpdate" hidden>最新版に更新する</button><p class="note" id="updateStatus" role="status" aria-live="polite"></p></section>
+<div class="setting-row"><span>バックアップ・復元</span></div><button type="button" class="mini-btn" id="backupExport">バックアップを保存</button> <button type="button" class="mini-btn" id="backupImport">復元する</button><input type="file" id="backupFile" accept=".json,application/json" hidden><p class="note">JSONファイルを端末に保存します。復元すると現在のデータは上書きされます。</p><p class="note" id="backupStatus" aria-live="polite"></p><div class="setting-row"><span>アプリバージョン</span><strong>Ver.31</strong></div><button type="button" class="mini-btn" id="checkUpdate">更新を確認</button> <button type="button" class="mini-btn" id="applyUpdate" hidden>最新版に更新する</button><p class="note" id="updateStatus" role="status" aria-live="polite"></p></section>
 </main>
 <div class="modal-backdrop" id="transactionModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
 <form class="modal" id="transactionForm">
@@ -339,7 +339,7 @@ window.addEventListener("focus",runPlan);document.addEventListener("visibilitych
 </script>
 <script>
 (()=>{
-const current=30, status=document.getElementById('updateStatus'), check=document.getElementById('checkUpdate'), apply=document.getElementById('applyUpdate');
+const current=31, status=document.getElementById('updateStatus'), check=document.getElementById('checkUpdate'), apply=document.getElementById('applyUpdate');
 let busy=false, available=false, registration;
 async function inspect(manual=false){
  if(busy)return; busy=true; check.disabled=true;
