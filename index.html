@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja">
-<head>
+<head><meta name="app-version" content="29">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#07130f">
@@ -120,7 +120,7 @@ h2{font-size:17px;font-weight:550;margin:22px 0}
   <div class="setting-row"><span>目標金額を表示する</span><input class="switch" id="showGoal" type="checkbox" checked></div>
   <div class="setting-row"><span>目標金額（円）</span><input id="goalInput" type="number" min="0.001" step="0.001" value="2000"></div>
   <p class="note">表示をOFFにしても目標金額は保存されます。再度ONにすると、設定した金額がホーム画面に表示されます。</p>
-<div class="setting-row"><span>バックアップ・復元</span></div><button type="button" class="mini-btn" id="backupExport">バックアップを保存</button> <button type="button" class="mini-btn" id="backupImport">復元する</button><input type="file" id="backupFile" accept=".json,application/json" hidden><p class="note">JSONファイルを端末に保存します。復元すると現在のデータは上書きされます。</p><p class="note" id="backupStatus" aria-live="polite"></p></section>
+<div class="setting-row"><span>バックアップ・復元</span></div><button type="button" class="mini-btn" id="backupExport">バックアップを保存</button> <button type="button" class="mini-btn" id="backupImport">復元する</button><input type="file" id="backupFile" accept=".json,application/json" hidden><p class="note">JSONファイルを端末に保存します。復元すると現在のデータは上書きされます。</p><p class="note" id="backupStatus" aria-live="polite"></p><div class="setting-row"><span>アプリバージョン</span><strong>Ver.29</strong></div><button type="button" class="mini-btn" id="checkUpdate">更新を確認</button> <button type="button" class="mini-btn" id="applyUpdate" hidden>最新版に更新する</button><p class="note" id="updateStatus" role="status" aria-live="polite"></p></section>
 </main>
 <div class="modal-backdrop" id="transactionModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
 <form class="modal" id="transactionForm">
@@ -337,5 +337,30 @@ refresh();renderGraph();
 if(needsSetup){$('#setupModal').classList.add('open');}else{saveData();storage.set('sp_initialized','1');runPlan();}
 window.addEventListener("focus",runPlan);document.addEventListener("visibilitychange",()=>{if(!document.hidden)runPlan();});setInterval(runPlan,60000);
 </script>
-<script>if ('serviceWorker' in navigator && location.protocol !== 'file:') { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.warn)); }</script>
+<script>
+(()=>{
+const current=29, status=document.getElementById('updateStatus'), check=document.getElementById('checkUpdate'), apply=document.getElementById('applyUpdate');
+let busy=false, available=false, registration;
+async function inspect(manual=false){
+ if(busy)return; busy=true; check.disabled=true;
+ if(manual)status.textContent='更新を確認中…';
+ try{
+ const url=new URL('./index.html',location.href);url.searchParams.set('updateCheck',Date.now());
+ const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error('network');
+ const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+ const version=Number(doc.querySelector('meta[name="app-version"]')?.content);
+ if(!Number.isSafeInteger(version)||version<1)throw Error('version');
+ available=version>current;apply.hidden=!available;
+ status.textContent=available?'Ver.'+version+' が利用できます。':version===current?'最新版です。':'公開版の更新を待っています。';
+ if(available&&!manual)status.textContent+=' 設定から更新できます。';
+ if(available&&!document.getElementById('updateNotice')){const n=document.createElement('button');n.id='updateNotice';n.type='button';n.className='mini-btn';n.textContent='最新版があります';n.style.cssText='position:fixed;top:env(safe-area-inset-top,0px);right:8px;z-index:30';n.onclick=()=>{document.querySelector('[data-page="settings"]').click();n.remove();};document.body.append(n);}
+ }catch(e){if(manual)status.textContent='更新を確認できません。通信状態を確認してください。';}
+ finally{busy=false;check.disabled=false;}
+}
+check.onclick=()=>inspect(true);
+apply.onclick=async()=>{if(!available)return;apply.disabled=true;status.textContent='更新中…';try{if(registration)await registration.update();const url=new URL('./index.html',location.href);url.searchParams.set('v',Date.now());location.replace(url.href);}catch(e){status.textContent='更新できませんでした。再度お試しください。';apply.disabled=false;}};
+window.addEventListener('load',async()=>{if('serviceWorker' in navigator&&location.protocol!=='file:'){try{registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});}catch(e){console.warn(e);}}inspect();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)inspect();});
+})();
+</script>
 </body></html>
