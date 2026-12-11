@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja">
-<head><meta name="app-version" content="36">
+<head><meta name="app-version" content="37">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#07130f">
@@ -72,6 +72,7 @@ h2{font-size:17px;font-weight:550;margin:22px 0}
 .progress{background:var(--track)}.section-title{color:var(--secondary)}.action svg{stroke:var(--white)}.action svg circle[fill="#eaf2ec"]{fill:var(--white)}.nav{background:var(--bg)}.nav button{color:var(--inactive)}.nav button.active{color:var(--green)}.switch{background:var(--switch)}.switch:checked{background:var(--green)}.mini-btn{background:var(--panel2);color:var(--secondary)}.mini-btn.delete,.minus{color:var(--danger)}.modal{background:var(--panel)}.field input,.modal select{background:var(--bg);color:var(--white)}input[type=number]{color:var(--white)}.submit{color:var(--on-accent)}.error{color:var(--error)}
 .theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 16px}.theme-option{display:flex;align-items:center;gap:7px;text-align:left;background:var(--panel);color:var(--white);border:1px solid var(--line);border-radius:10px;padding:10px 7px;font:inherit;font-size:11px;min-width:0}.theme-option[aria-pressed="true"]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}.theme-swatch{width:24px;height:24px;flex:none;border:1px solid #aaa;border-radius:50%;background:linear-gradient(135deg,var(--sw-bg) 50%,var(--sw-accent) 50%)}
 .graph-switch{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}.graph-switch button{flex:1;border:0;border-radius:7px;background:transparent;color:var(--muted);padding:9px;font:inherit;font-size:12px}.graph-switch button[aria-pressed=true]{background:var(--panel2);color:var(--green);font-weight:650}.graph-change{font-size:11px;color:var(--muted);margin-top:9px}.graph-change b{color:var(--white)}.graph-total{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}.graph-total:last-child{border:0;color:var(--green)}
+ .chart37-detail{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:var(--panel2);border-radius:10px;margin:8px 0;color:var(--muted);font-size:12px}.chart37-detail b{color:var(--green);font-size:16px;font-variant-numeric:tabular-nums}.chart37 [data-point37]{cursor:pointer}.chart37 [data-point37]:focus-visible{stroke:var(--green);stroke-dasharray:2 3}.graph-switch button{min-height:44px}.graph-switch button[aria-pressed=true]{box-shadow:inset 0 -2px var(--green)}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-180.png">
@@ -85,7 +86,7 @@ h2{font-size:17px;font-weight:550;margin:22px 0}
 #tradeFx{position:fixed;inset:0;z-index:80;display:grid;place-items:center;pointer-events:none}#tradeFx[hidden]{display:none}#tradeFx .fxpanel{background:var(--bg);color:var(--text);border:1px solid var(--accent);border-radius:18px;padding:18px 28px;text-align:center;box-shadow:0 8px 30px #0004;animation:fxpanel 1s both}#tradeFx svg{width:84px;height:70px;overflow:visible;display:block;margin:auto}#tradeFx .coin{animation:fxcoin .65s both}#tradeFx .wing{animation:fxwing 1s both}#tradeFx .fxamount{font-weight:700;color:var(--accent);font-size:20px} @keyframes fxpanel{0%{opacity:0;transform:scale(.9)}15%,80%{opacity:1;transform:scale(1)}100%{opacity:0}}@keyframes fxcoin{0%{transform:translateY(-25px);opacity:0}60%{transform:translateY(4px);opacity:1}100%{transform:translateY(0)}}@keyframes fxwing{0%{transform:translate(0,12px)}70%{opacity:1}100%{transform:translate(24px,-35px);opacity:0}} 
 </style><style>
 
-/* Ver.36: visual refinement only */
+/* Ver.37: visual refinement only */
 .app{padding: max(24px,env(safe-area-inset-top)) 20px calc(100px + env(safe-area-inset-bottom));}
 .app h2{font-size:18px;font-weight:650;margin:16px 0 18px;letter-spacing:.01em}
 .balance-label{margin-top:clamp(32px,8vh,72px);font-size:13px;letter-spacing:.06em}
@@ -140,7 +141,7 @@ h2{font-size:17px;font-weight:550;margin:22px 0}
   <div class="setting-row"><span>目標金額を表示する</span><input class="switch" id="showGoal" type="checkbox" checked></div>
   <div class="setting-row"><span>目標金額（円）</span><input id="goalInput" type="number" min="0.001" step="0.001" value="2000"></div>
   <p class="note">表示をOFFにしても目標金額は保存されます。再度ONにすると、設定した金額がホーム画面に表示されます。</p>
-<div class="setting-row"><label for="motionEnabled">取引アニメーション</label><input class="switch" id="motionEnabled" type="checkbox" checked></div><p class="note">入金・積立・出金時の演出（無音）</p><div class="setting-row"><span>バックアップ・復元</span></div><button type="button" class="mini-btn" id="backupExport">バックアップを保存</button> <button type="button" class="mini-btn" id="backupImport">復元する</button><input type="file" id="backupFile" accept=".json,application/json" hidden><p class="note">JSONファイルを端末に保存します。復元すると現在のデータは上書きされます。</p><p class="note" id="backupStatus" aria-live="polite"></p><div class="setting-row"><span>アプリバージョン</span><strong>Ver.36</strong></div><button type="button" class="mini-btn" id="checkUpdate">更新を確認</button> <button type="button" class="mini-btn" id="applyUpdate" hidden>最新版に更新する</button><p class="note" id="updateStatus" role="status" aria-live="polite"></p></section>
+<div class="setting-row"><label for="motionEnabled">取引アニメーション</label><input class="switch" id="motionEnabled" type="checkbox" checked></div><p class="note">入金・積立・出金時の演出（無音）</p><div class="setting-row"><span>バックアップ・復元</span></div><button type="button" class="mini-btn" id="backupExport">バックアップを保存</button> <button type="button" class="mini-btn" id="backupImport">復元する</button><input type="file" id="backupFile" accept=".json,application/json" hidden><p class="note">JSONファイルを端末に保存します。復元すると現在のデータは上書きされます。</p><p class="note" id="backupStatus" aria-live="polite"></p><div class="setting-row"><span>アプリバージョン</span><strong>Ver.37</strong></div><button type="button" class="mini-btn" id="checkUpdate">更新を確認</button> <button type="button" class="mini-btn" id="applyUpdate" hidden>最新版に更新する</button><p class="note" id="updateStatus" role="status" aria-live="polite"></p></section>
 </main>
 <div class="modal-backdrop" id="transactionModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
 <form class="modal" id="transactionForm">
@@ -287,21 +288,33 @@ function simulate(now, balance, plan, target){
  for(const n of years){const y=start.getFullYear()+n,m=start.getMonth(),end=new Date(y,m,Math.min(start.getDate(),new Date(y,m+1,0).getDate()),12);results.push({n,value:balance+events.filter(e=>e.date<=end).reduce((s,e)=>s+e.amount,0)});}
  return {annual,results,reached};
 }
+function chart37(vals,forecast=false){
+ const low=Math.min(0,...vals.map(v=>v.value)),high=Math.max(1,...vals.map(v=>v.value));
+ const raw=(high-low)/4, power=10**Math.floor(Math.log10(raw)),step=Math.max(1,([1,2,2.5,5,10].find(n=>n*power>=raw)||10)*power);
+ const lo=Math.floor(low/step)*step,hi=Math.ceil(high/step)*step;
+ const x=i=>54+(forecast?vals[i].n/10:i/(vals.length-1))*264,y=v=>12+(hi-v)/(hi-lo)*145;
+ const short=v=>Math.abs(v)>=10000?Number((v/10000).toFixed(4)).toLocaleString('ja-JP')+'万':v.toLocaleString('ja-JP');
+ const pts=vals.map((v,i)=>`${x(i)},${y(v.value)}`).join(' '), label=v=>forecast?(v.n?v.n+'年後':'現在'):v.key.replace('-','年')+(v.key.includes('-')?'月':'年');
+ const ticks=Array.from({length:Math.round((hi-lo)/step)+1},(_,i)=>lo+i*step);
+ return `<div class="chart37" data-chart37><div class="chart37-detail" aria-live="polite"><span>${label(vals.at(-1))}</span><b>${moneyFormat(vals.at(-1).value)}</b></div><svg viewBox="0 0 336 186" aria-label="${forecast?'将来の貯金額':'貯金額の推移'}" style="width:100%;display:block">${ticks.map(v=>`<line x1="54" x2="318" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="49" y="${y(v)+3}" text-anchor="end" fill="var(--muted)" font-size="9">${short(v)}</text>`).join('')}<polygon points="54,157 ${pts} 318,157" fill="var(--green)" opacity=".08"/><polyline points="${pts}" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linejoin="round" ${forecast?'stroke-dasharray="5 3"':''}/>${vals.map((v,i)=>`<circle data-dot37="${i}" cx="${x(i)}" cy="${y(v.value)}" r="${i===vals.length-1?5:3}" fill="var(--green)"/>${forecast||vals.length<=5||i%2===0&&i<vals.length-2||i===vals.length-1?`<text x="${x(i)}" y="175" text-anchor="middle" fill="var(--muted)" font-size="10">${forecast?(v.n?v.n+'年':'現在'):v.label}</text>`:''}<rect data-point37="${i}" data-label="${label(v)}" data-value="${moneyFormat(v.value)}" x="${x(i)-11}" y="0" width="22" height="160" fill="transparent" tabindex="0" role="button" aria-label="${label(v)} ${moneyFormat(v.value)}"/>`).join('')}</svg><div class="chart-legend">グラフをタップして金額を確認</div></div>`;
+}
+function bindChart37(root){root.querySelectorAll('[data-chart37]').forEach(chart=>{const select=p=>{chart.querySelector('.chart37-detail span').textContent=p.dataset.label;chart.querySelector('.chart37-detail b').textContent=p.dataset.value;chart.querySelectorAll('[data-dot37]').forEach(d=>d.setAttribute('r',d.dataset.dot37===p.dataset.point37?'5':'3'));};chart.querySelectorAll('[data-point37]').forEach(p=>{p.addEventListener('click',()=>select(p));p.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(p);}});});});}
 function simulationHTML(now){const target=showGoal.checked?Number(storage.get('sp_goal','2000000')):0;const {annual,results,reached}=simulate(now,balance,plan,target);const vals=[{n:0,value:balance},...results],lo=Math.min(0,...vals.map(v=>v.value)),hi=Math.max(1,...vals.map(v=>v.value)),x=n=>38+n*27,y=v=>12+(hi-v)/(hi-lo)*115;
- return `<div class="graph-summary"><small>積立シミュレーション</small><div class="graph-total"><span>年間積立予定額</span><b>${moneyFormat(annual)}</b></div><svg viewBox="0 0 336 150" role="img" aria-label="将来の貯金額" style="width:100%;display:block;margin-top:12px"><line x1="38" x2="308" y1="127" y2="127" stroke="var(--line)"/><polyline points="${vals.map(v=>`${x(v.n)},${y(v.value)}`).join(' ')}" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-dasharray="5 3"/>${vals.map(v=>`<circle cx="${x(v.n)}" cy="${y(v.value)}" r="3" fill="var(--green)"/><text x="${x(v.n)}" y="143" text-anchor="middle" font-size="9" fill="var(--muted)">${v.n?v.n+'年':'現在'}</text>`).join('')}</svg>${results.map(v=>`<div class="graph-total"><span>${v.n}年後</span><b>${moneyFormat(v.value)}</b></div>`).join('')}${target>0?`<div class="graph-total"><span>目標達成予定日</span><b>${balance>=target?'達成済み':reached?reached.toLocaleDateString('ja-JP'):annual?'100年以内の達成なし':'積立額未設定'}</b></div>`:''}<div class="note">現在の積立設定を継続した場合の試算です。利息・臨時入出金は含みません。</div></div>`;
+ return `<div class="graph-summary"><small>積立シミュレーション</small><div class="graph-total"><span>年間積立予定額</span><b>${moneyFormat(annual)}</b></div>${chart37(vals,true)}${results.map(v=>`<div class="graph-total"><span>${v.n}年後</span><b>${moneyFormat(v.value)}</b></div>`).join('')}${target>0?`<div class="graph-total"><span>目標達成予定日</span><b>${balance>=target?'達成済み':reached?reached.toLocaleDateString('ja-JP'):annual?'100年以内の達成なし':'積立額未設定'}</b></div>`:''}<div class="note">現在の積立設定を継続した場合の試算です。利息・臨時入出金は含みません。</div></div>`;
 }
 function renderGraph(){
  const root=$('#graphContent'), now=new Date();
  document.querySelectorAll('[data-graph-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.graphView===graphView)));
  $('#graphHeading').textContent=graphView==='simulation'?'積立シミュレーション':'貯金額の推移';
- if(graphView==='simulation'){root.innerHTML=simulationHTML(now);return;}
+ if(graphView==='simulation'){root.innerHTML=simulationHTML(now);bindChart37(root);return;}
  const {values,totals,change}=graphData(graphMode,now,transactions,balance);
  const monthly=graphMode==='month', min=Math.min(0,...values.map(v=>v.value)),max=Math.max(1,...values.map(v=>v.value));
  const x=i=>42+i* (276/(values.length-1)),y=v=>15+(max-v)/(max-min)*132;
  const short=v=>Math.abs(v)>=10000?`${Number((v/10000).toFixed(1))}万`:v.toLocaleString('ja-JP');
  const points=values.map((v,i)=>`${x(i)},${y(v.value)}`).join(' ');
  const signedMoney=v=>(v>0?'+':v<0?'−':'')+moneyFormat(Math.abs(v));
- root.innerHTML=`<div class="graph-switch"><button data-mode="month" aria-pressed="${monthly}">月別</button><button data-mode="year" aria-pressed="${!monthly}">年別</button></div><div class="graph-summary"><small>現在の貯金額</small><strong>${moneyFormat(balance)}</strong><div class="graph-change">${monthly?'前月末比':'前年末比'} <b>${signedMoney(change)}</b></div></div><div class="chart-wrap"><svg viewBox="0 0 336 180" role="img" aria-label="貯金額の推移" style="width:100%;display:block;overflow:visible">${[0,1,2,3].map(i=>{const v=max-(max-min)*i/3;return `<line x1="42" x2="318" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="37" y="${y(v)+3}" text-anchor="end" fill="var(--muted)" font-size="9">${short(Math.round(v))}</text>`}).join('')}<polyline points="${points}" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linejoin="round"/>${values.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v.value)}" r="3" fill="var(--green)"><title>${v.key}: ${moneyFormat(v.value)}</title></circle>${!monthly||i%2===0||i===values.length-1?`<text x="${x(i)}" y="166" text-anchor="middle" fill="var(--muted)" font-size="9">${v.label}</text>`:''}`).join('')}</svg><div class="chart-legend">${monthly?'直近12か月':'直近5年'}の期末残高（当期は本日まで）</div></div><div class="graph-summary"><small>${monthly?'今月':'今年'}の入出金</small>${Object.entries(totals).map(([k,v])=>`<div class="graph-total"><span>${k}</span><b>${moneyFormat(v)}</b></div>`).join('')}<div class="graph-total"><span>純増減</span><b>${signedMoney(totals['入金']+totals['積立']-totals['出金'])}</b></div></div><div class="note">初期貯金額を基準に履歴から過去の残高を計算しています。記録開始前の実際の残高は不明です。</div>`;
+ root.innerHTML=`<div class="graph-switch"><button data-mode="month" aria-pressed="${monthly}">月別</button><button data-mode="year" aria-pressed="${!monthly}">年別</button></div><div class="graph-summary"><small>現在の貯金額</small><strong>${moneyFormat(balance)}</strong><div class="graph-change">${monthly?'前月末比':'前年末比'} <b>${signedMoney(change)}</b></div></div><div class="chart-wrap">${chart37(values)}<div class="chart-legend">${monthly?'直近12か月':'直近5年'}の期末残高（当期は本日まで）</div></div><div class="graph-summary"><small>${monthly?'今月':'今年'}の入出金</small>${Object.entries(totals).map(([k,v])=>`<div class="graph-total"><span>${k}</span><b>${moneyFormat(v)}</b></div>`).join('')}<div class="graph-total"><span>純増減</span><b>${signedMoney(totals['入金']+totals['積立']-totals['出金'])}</b></div></div><div class="note">初期貯金額を基準に履歴から過去の残高を計算しています。記録開始前の実際の残高は不明です。</div>`;
+ bindChart37(root);
  root.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{graphMode=b.dataset.mode;renderGraph();});
 }
 function openTransaction(type){
@@ -388,7 +401,7 @@ document.querySelector('[data-page="home"]').addEventListener('click',()=>queueM
 </script>
 <script>
 (()=>{
-const current=36, status=document.getElementById('updateStatus'), check=document.getElementById('checkUpdate'), apply=document.getElementById('applyUpdate');
+const current=37, status=document.getElementById('updateStatus'), check=document.getElementById('checkUpdate'), apply=document.getElementById('applyUpdate');
 let busy=false, available=false, registration;
 async function inspect(manual=false){
  if(busy)return; busy=true; check.disabled=true;
