@@ -1,5 +1,7 @@
-const CACHE='tsumitate-police-v29';
-const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('tsumitate-police-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return; if(new URL(e.request.url).searchParams.has('updateCheck')){e.respondWith(fetch(e.request,{cache:'no-store'}));return;} if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match('./index.html')));return;}e.respondWith(caches.open(CACHE).then(async c=>{const hit=await c.match(e.request);return hit||fetch(e.request);}));});
+const CACHE='tsumitate-police-v30';
+const CORE='./index.html';
+const ASSETS=['./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
+self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);const r=await fetch(CORE,{cache:'reload'});if(!r.ok)throw Error('index unavailable');await c.put(CORE,r);await Promise.allSettled(ASSETS.map(async a=>{const r=await fetch(a,{cache:'reload'});if(r.ok)await c.put(a,r);}));await self.skipWaiting();})()));
+self.addEventListener('message',e=>{if(e.data?.type==='SKIP_WAITING')self.skipWaiting();});
+self.addEventListener('activate',e=>e.waitUntil((async()=>{await self.clients.claim();for(const k of await caches.keys())if(k.startsWith('tsumitate-police-')&&k!==CACHE)await caches.delete(k);})()));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;if(u.searchParams.has('updateCheck')){e.respondWith(fetch(e.request,{cache:'no-store'}));return;}if(e.request.mode==='navigate'){e.respondWith((async()=>{const c=await caches.open(CACHE);try{const r=await fetch(e.request,{cache:'no-store'});if(!r.ok)throw Error('network');if(r.headers.get('content-type')?.includes('text/html'))await c.put(CORE,r.clone());return r;}catch(err){return await c.match(CORE)||Response.error();}})());return;}e.respondWith((async()=>{const c=await caches.open(CACHE);try{const r=await fetch(e.request,{cache:'no-cache'});if(r.ok)await c.put(e.request,r.clone());return r;}catch(err){return await c.match(e.request)||Response.error();}})());});
