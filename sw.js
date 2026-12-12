@@ -1,4 +1,4 @@
-const CACHE='tsumitate-police-v82-audit';
+const CACHE='tsumitate-police-v83-lossless';
 const CORE='./index.html';
 const ASSETS=['./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);const r=await fetch(CORE,{cache:'reload'});if(!r.ok)throw Error('index unavailable');await c.put(CORE,r);await Promise.allSettled(ASSETS.map(async a=>{const r=await fetch(a,{cache:'reload'});if(r.ok)await c.put(a,r);}));await self.skipWaiting();})()));
